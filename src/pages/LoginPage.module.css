@@ -1,0 +1,82 @@
+.page {
+  display: grid;
+  place-items: start center;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-6);
+  width: min(440px, 100%);
+  padding: var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.title {
+  font-size: var(--text-2xl);
+}
+
+.lead {
+  margin-block-start: calc(-1 * var(--space-4));
+  color: var(--color-text-muted);
+}
+
+.demo {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+}
+
+.demoTitle {
+  font-size: var(--text-md);
+}
+
+.demoText {
+  font-size: var(--text-sm);
+}
+
+.demoText:empty {
+  display: none;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-self: start;
+  min-height: 32px;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.note {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: var(--space-6) var(--space-4);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}
