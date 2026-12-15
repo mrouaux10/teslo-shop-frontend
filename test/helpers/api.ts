@@ -74,3 +74,22 @@ export function deferred() {
   });
   return { promise, resolve };
 }
+
+/**
+ * GET /products the way the API answers it: `limit`, `offset` and `gender` from the query
+ * string, the total in X-Total-Count (unless `withTotal` is false, like the API before it).
+ */
+export function fakeCatalog(
+  products: Array<{ gender: string }>,
+  { withTotal = true }: { withTotal?: boolean } = {},
+) {
+  return ({ url }: MockRequest) => {
+    const limit = Number(url.searchParams.get('limit') ?? 10);
+    const offset = Number(url.searchParams.get('offset') ?? 0);
+    const gender = url.searchParams.get('gender');
+    const matching = gender ? products.filter((product) => product.gender === gender) : products;
+    return json(matching.slice(offset, offset + limit), {
+      headers: withTotal ? { 'X-Total-Count': String(matching.length) } : {},
+    });
+  };
+}

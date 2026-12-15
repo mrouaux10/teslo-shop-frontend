@@ -1,4 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { Navigate, useLocation, useNavigate, type Location } from 'react-router';
 import { z } from 'zod';
@@ -11,6 +12,7 @@ import { Button } from '../components/ui/Button';
 import { TextField } from '../components/ui/Field';
 import { fieldErrors, focusFirstError } from '../lib/form';
 import { useDocumentTitle } from '../lib/use-document-title';
+import { productListQuery } from '../products/queries';
 import styles from './LoginPage.module.css';
 
 export const DEMO_EMAIL = 'demo@google.com';
@@ -50,6 +52,13 @@ export function LoginPage() {
   const [demoFilled, setDemoFilled] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  const queryClient = useQueryClient();
+
+  // Whoever lands here may find the API asleep. Asking for the catalog now wakes it up
+  // while they type, and it's the page they land on after signing in.
+  useEffect(() => {
+    void queryClient.prefetchQuery(productListQuery({ gender: null, page: 1 }));
+  }, [queryClient]);
 
   // Already signed in when the page opened: nothing to do here.
   if (user && login.isIdle) return <Navigate to="/" replace />;
