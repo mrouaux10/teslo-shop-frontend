@@ -10,11 +10,11 @@ import { tokenStore } from '../../src/auth/token';
 
 interface RenderAppOptions {
   route?: string;
-  /** Starts signed in as this user, as if the session check had already answered. */
+  // Arranca con la sesión de este usuario, como si el chequeo de sesión ya hubiera contestado
   user?: SessionUser;
 }
 
-/** The whole app (routes, layout, session) at `route`, with a fresh cache. */
+// La app entera (rutas, layout, sesión) en `route`, con una caché nueva
 export function renderApp({ route = '/', user }: RenderAppOptions = {}) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },

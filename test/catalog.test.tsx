@@ -1,7 +1,5 @@
-/**
- * The catalog: the filter and the page live in the URL, and the grid never pretends to be
- * empty when it failed to load.
- */
+// El catálogo: el filtro y la página viven en la URL, y si la carga falla no se hace pasar
+// por vacío
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -18,8 +16,8 @@ const cards = () => screen.getAllByRole('article');
 const pagination = () => within(screen.getByRole('navigation', { name: 'Pagination' }));
 const filter = () => within(screen.getByRole('navigation', { name: 'Filter by gender' }));
 
-describe('catalog', () => {
-  it('shows the first page and how many products there are', async () => {
+describe('el catálogo', () => {
+  it('muestra la primera página y cuántos productos hay', async () => {
     mockApi({ 'GET /products': fakeCatalog(products) });
     renderApp();
 
@@ -32,7 +30,7 @@ describe('catalog', () => {
     );
   });
 
-  it('filters by gender and starts over at the first page', async () => {
+  it('filtra por género y vuelve a la primera página', async () => {
     const { requests } = mockApi({ 'GET /products': fakeCatalog(products) });
     const { user } = renderApp({ route: '/?page=2' });
     await screen.findAllByRole('article');
@@ -47,7 +45,7 @@ describe('catalog', () => {
     expect(last?.get('offset')).toBe('0');
   });
 
-  it('moves between pages', async () => {
+  it('pasa de página', async () => {
     const { requests } = mockApi({ 'GET /products': fakeCatalog(products) });
     const { user } = renderApp();
     await screen.findAllByRole('article');
@@ -66,7 +64,7 @@ describe('catalog', () => {
     expect(requests.map((request) => request.url.searchParams.get('offset'))).toContain('24');
   });
 
-  it('reads the filter and the page from the address', async () => {
+  it('lee el filtro y la página de la dirección', async () => {
     const { requests } = mockApi({ 'GET /products': fakeCatalog(products) });
     renderApp({ route: '/?gender=men&page=2' });
 
@@ -76,7 +74,7 @@ describe('catalog', () => {
     expect(params?.get('offset')).toBe('12');
   });
 
-  it('ignores a filter or a page that make no sense', async () => {
+  it('ignora un filtro o una página sin sentido', async () => {
     const { requests } = mockApi({ 'GET /products': fakeCatalog(products) });
     renderApp({ route: '/?gender=aliens&page=-1' });
 
@@ -86,7 +84,7 @@ describe('catalog', () => {
     expect(params?.get('offset')).toBe('0');
   });
 
-  it('still pages when the API does not send the total', async () => {
+  it('pagina igual si la API no manda el total', async () => {
     mockApi({ 'GET /products': fakeCatalog(products, { withTotal: false }) });
     const { user } = renderApp();
     await screen.findAllByRole('article');
@@ -97,7 +95,7 @@ describe('catalog', () => {
     expect(await pagination().findByText('Page 2')).toBeInTheDocument();
   });
 
-  it('says so when there are no products', async () => {
+  it('avisa cuando no hay productos', async () => {
     mockApi({ 'GET /products': () => json([], { headers: { 'X-Total-Count': '0' } }) });
     renderApp();
 
@@ -105,7 +103,7 @@ describe('catalog', () => {
     expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument();
   });
 
-  it('explains a failed load and offers to try again', async () => {
+  it('explica la falla y ofrece reintentar', async () => {
     let calls = 0;
     mockApi({
       'GET /products': (request) => {
@@ -128,11 +126,11 @@ describe('catalog', () => {
 });
 
 describe('pageItems', () => {
-  it('lists every page when there are few', () => {
+  it('muestra todas las páginas cuando son pocas', () => {
     expect(pageItems(2, 3)).toEqual([1, 2, 3]);
   });
 
-  it('keeps the first, the last and the neighbours of the current page', () => {
+  it('deja la primera, la última y las vecinas de la actual', () => {
     expect(pageItems(5, 10)).toEqual([1, 'gap', 4, 5, 6, 'gap', 10]);
     expect(pageItems(1, 10)).toEqual([1, 2, 'gap', 10]);
   });

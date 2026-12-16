@@ -5,7 +5,7 @@ import { afterEach } from 'vitest';
 
 import { clearToasts } from '../src/components/toast/toast-store';
 
-// jsdom has no layout, so it does not implement scrolling.
+// jsdom no tiene layout, así que no implementa el scroll
 window.scrollTo = () => {};
 
 afterEach(() => {

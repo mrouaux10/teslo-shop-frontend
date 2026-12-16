@@ -7,7 +7,7 @@ import { json, mockApi } from './helpers/api';
 import { makeProduct } from './helpers/fixtures';
 
 describe('fetchProducts', () => {
-  it('asks for one page of a gender and reads the total from X-Total-Count', async () => {
+  it('pide una página de un género y lee el total de X-Total-Count', async () => {
     const { requests } = mockApi({
       'GET /products': () => json([makeProduct()], { headers: { 'X-Total-Count': '13' } }),
     });
@@ -22,7 +22,7 @@ describe('fetchProducts', () => {
     expect(page.products).toHaveLength(1);
   });
 
-  it('leaves the total unknown when the API does not send it', async () => {
+  it('deja el total en null si la API no lo manda', async () => {
     mockApi({ 'GET /products': () => json([makeProduct()]) });
 
     const page = await fetchProducts({ gender: null, page: 1 });
@@ -31,21 +31,21 @@ describe('fetchProducts', () => {
   });
 });
 
-describe('product images', () => {
-  it('loads file names from the API and absolute URLs as they are', () => {
+describe('imágenes de producto', () => {
+  it('pide los nombres de archivo a la API y deja las URLs completas como están', () => {
     expect(productImageUrl('1740176-00-A_0_2000.jpg')).toBe(
       'http://api.test/api/files/product/1740176-00-A_0_2000.jpg',
     );
     expect(productImageUrl('https://cdn.example.com/a.jpg')).toBe('https://cdn.example.com/a.jpg');
   });
 
-  it('keeps only the file name of an uploaded image', () => {
+  it('de una imagen subida guarda solo el nombre del archivo', () => {
     expect(fileNameFromUrl('https://api.example.com/api/files/product/abc.png')).toBe('abc.png');
-    // A misconfigured HOST_API on the server still yields a usable name.
+    // Aunque HOST_API esté mal configurado en el servidor, el nombre sirve
     expect(fileNameFromUrl('undefined/files/product/abc.png')).toBe('abc.png');
   });
 
-  it('uploads the file as multipart, with the token, and returns its name', async () => {
+  it('sube el archivo como multipart, con el token, y devuelve su nombre', async () => {
     tokenStore.set('token-123');
     const { requests } = mockApi({
       'POST /files/product': () =>

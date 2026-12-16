@@ -2,11 +2,11 @@ import { vi } from 'vitest';
 
 export interface MockRequest {
   method: string;
-  /** Path after `/api`, query string included. */
+  // La ruta después de /api, con el query string
   path: string;
   url: URL;
   headers: Headers;
-  /** Parsed JSON, FormData, or undefined. */
+  // El JSON ya parseado, un FormData o undefined
   body: unknown;
 }
 
@@ -26,10 +26,8 @@ function findResponder(routes: Record<string, Responder>, method: string, pathna
   return null;
 }
 
-/**
- * Replaces `fetch` with a table of routes such as `'GET /products/:slug'`. The query string
- * is not part of the key. A request no route answers fails the test.
- */
+// Reemplaza fetch por una tabla de rutas como 'GET /products/:slug' (sin el query string).
+// Un pedido que ninguna ruta contesta hace fallar el test.
 export function mockApi(routes: Record<string, Responder>) {
   const requests: MockRequest[] = [];
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
@@ -61,12 +59,12 @@ export function json(
   });
 }
 
-/** The error body Nest sends. */
+// El cuerpo de error que manda Nest
 export function nestError(status: number, message: string | string[]) {
   return json({ statusCode: status, message, error: 'Error' }, { status });
 }
 
-/** A response that arrives only when the test says so. */
+// Una respuesta que llega recién cuando el test lo dice
 export function deferred() {
   let resolve!: (response: Response) => void;
   const promise = new Promise<Response>((r) => {
@@ -75,10 +73,8 @@ export function deferred() {
   return { promise, resolve };
 }
 
-/**
- * GET /products the way the API answers it: `limit`, `offset` and `gender` from the query
- * string, the total in X-Total-Count (unless `withTotal` is false, like the API before it).
- */
+// GET /products como lo contesta la API: limit, offset y gender del query string, y el total
+// en X-Total-Count (salvo con withTotal: false, como la versión vieja de la API)
 export function fakeCatalog(
   products: Array<{ gender: string }>,
   { withTotal = true }: { withTotal?: boolean } = {},

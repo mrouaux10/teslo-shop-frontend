@@ -1,7 +1,5 @@
-/**
- * Signing in, keeping the session alive and ending it. The token is the only thing that
- * survives a reload, so most checks look at what ended up in storage.
- */
+// Entrar, mantener la sesión y cerrarla. El token es lo único que sobrevive a una recarga,
+// por eso casi todo se chequea en lo que quedó guardado.
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -13,11 +11,11 @@ import { renderApp } from './helpers/render';
 
 const header = () => within(screen.getByRole('banner'));
 
-// Every page shows or warms up the catalog.
+// Todas las páginas muestran o precargan el catálogo
 const catalog = { 'GET /products': fakeCatalog([makeProduct()]) };
 
-describe('login page', () => {
-  it('fills only the demo email and moves the focus to the password', async () => {
+describe('la página de login', () => {
+  it('completa solo el email de la demo y lleva el foco a la clave', async () => {
     mockApi(catalog);
     const { user } = renderApp({ route: '/login' });
 
@@ -29,7 +27,7 @@ describe('login page', () => {
     expect(screen.getByText(/type the password that came with the link/i)).toBeInTheDocument();
   });
 
-  it('checks the fields before calling the API', async () => {
+  it('valida los campos antes de llamar a la API', async () => {
     const { requests } = mockApi(catalog);
     const { user } = renderApp({ route: '/login' });
 
@@ -41,7 +39,7 @@ describe('login page', () => {
     expect(requests.filter((request) => request.path.startsWith('/auth'))).toHaveLength(0);
   });
 
-  it('signs in, reads the role from check-status and keeps the renewed token', async () => {
+  it('entra, lee el rol de check-status y guarda el token renovado', async () => {
     const { requests } = mockApi({
       ...catalog,
       'POST /auth/login': () =>
@@ -65,7 +63,7 @@ describe('login page', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'All products' })).toBeInTheDocument();
   });
 
-  it.each([400, 401])('shows one message for a wrong password (%i)', async (status) => {
+  it.each([400, 401])('muestra un solo mensaje para una clave incorrecta (%i)', async (status) => {
     mockApi({
       ...catalog,
       'POST /auth/login': () => nestError(status, 'Credentials are not valid'),
@@ -81,8 +79,8 @@ describe('login page', () => {
   });
 });
 
-describe('session', () => {
-  it('renews a stored session when the app opens', async () => {
+describe('la sesión', () => {
+  it('renueva la sesión guardada al abrir la app', async () => {
     tokenStore.set('old-token');
     const { requests } = mockApi({
       ...catalog,
@@ -98,7 +96,7 @@ describe('session', () => {
     expect(tokenStore.get()).toBe('new-token');
   });
 
-  it('ends an expired session with a notice instead of an error', async () => {
+  it('una sesión vencida termina con un aviso, no con un error', async () => {
     tokenStore.set('expired-token');
     mockApi({ ...catalog, 'GET /auth/check-status': () => nestError(401, 'Unauthorized') });
 
@@ -109,7 +107,7 @@ describe('session', () => {
     expect(screen.getByText('Your session has expired. Please sign in again.')).toBeInTheDocument();
   });
 
-  it('signs the person out when an authenticated request gets a 401', async () => {
+  it('cierra la sesión si un pedido con token recibe un 401', async () => {
     mockApi({ ...catalog, 'POST /products': () => nestError(401, 'Unauthorized') });
     renderApp({ user: demoUser });
     expect(header().getByText('Demo User')).toBeInTheDocument();
@@ -122,7 +120,7 @@ describe('session', () => {
     expect(tokenStore.get()).toBeNull();
   });
 
-  it('signs out on request', async () => {
+  it('cierra la sesión cuando se pide', async () => {
     mockApi(catalog);
     const { user } = renderApp({ user: demoUser });
 
