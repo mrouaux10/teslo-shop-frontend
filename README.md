@@ -2,6 +2,8 @@
 
 Tienda de ropa de demo hecha con React y TypeScript, sobre la [API en NestJS](https://github.com/mrouaux10/teslo-shop-backend).
 
+**Demo:** [teslo-store.netlify.app](https://teslo-store.netlify.app)
+
 ![Catálogo](docs/screenshots/catalog.png)
 
 ## Qué se puede hacer
