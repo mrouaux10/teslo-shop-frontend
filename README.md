@@ -32,7 +32,7 @@ Para usar la API de Render en vez de la local: `pnpm dev:render`.
 
 ## Deploy
 
-Netlify, con la configuración de `netlify.toml`: el build, la redirección para las rutas de la SPA y las cabeceras de seguridad (CSP). La URL de la API sale de `.env.production`. Si cambia, hay que cambiarla también en la CSP.
+Netlify. `netlify.toml` tiene el build. La redirección para las rutas de la SPA y las cabeceras de seguridad (CSP) están en `public/_redirects` y `public/_headers`: Vite los copia a `dist`, así que también se aplican si se sube `dist` a mano. La URL de la API sale de `.env.production`. Si cambia, hay que cambiarla también en la CSP.
 
 ## Capturas
 
