@@ -10,6 +10,7 @@ import { showToast } from './components/toast/toast-store';
 import { CatalogPage } from './pages/CatalogPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { ProductPage } from './pages/ProductPage';
 import { createQueryClient } from './query-client';
 
 // Un 401 en cualquier pedido con token cierra la sesión, y entrar o salir en otra
@@ -45,6 +46,7 @@ export function AppRoutes() {
         <Route element={<AppLayout />}>
           <Route index element={<CatalogPage />} />
           <Route path="login" element={<LoginPage />} />
+          <Route path="products/:slug" element={<ProductPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

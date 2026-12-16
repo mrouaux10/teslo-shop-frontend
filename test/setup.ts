@@ -8,6 +8,14 @@ import { clearToasts } from '../src/components/toast/toast-store';
 // jsdom no tiene layout, así que no implementa el scroll
 window.scrollTo = () => {};
 
+// Tampoco implementa showModal ni close del <dialog>
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+};
+
 afterEach(() => {
   cleanup();
   localStorage.clear();
