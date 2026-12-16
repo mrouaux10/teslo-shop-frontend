@@ -1,0 +1,31 @@
+# La URL de la API sale de .env.production, así que Netlify no necesita variables
+
+[build]
+  command = "pnpm build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+  PNPM_VERSION = "11.4.0"
+
+# Es una SPA: cualquier ruta (/products/...) la resuelve React Router
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# El token vive en localStorage, así que la CSP limita desde dónde puede correr código.
+# Si cambia la URL de la API, hay que cambiarla también acá.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://teslo-shop-backend-ilk2.onrender.com; connect-src 'self' https://teslo-shop-backend-ilk2.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Los archivos de /assets llevan un hash en el nombre: si cambian, cambia el nombre
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
