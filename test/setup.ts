@@ -16,6 +16,10 @@ HTMLDialogElement.prototype.close = function () {
   this.open = false;
 };
 
+// Ni URLs locales para ver un archivo antes de subirlo
+URL.createObjectURL = () => 'blob:preview';
+URL.revokeObjectURL = () => {};
+
 afterEach(() => {
   cleanup();
   localStorage.clear();

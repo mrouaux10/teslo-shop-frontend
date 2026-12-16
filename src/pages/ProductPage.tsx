@@ -83,6 +83,9 @@ function ProductDetail({ product, admin }: { product: Product; admin: boolean })
 
           {admin && (
             <div className="product__admin">
+              <ButtonLink to={`/products/${product.slug}/edit`} variant="secondary">
+                Edit
+              </ButtonLink>
               <DeleteProductButton product={product} />
             </div>
           )}
