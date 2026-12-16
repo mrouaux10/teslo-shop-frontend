@@ -1,25 +1,24 @@
-import { useState, type ComponentProps } from 'react';
+import { useState } from 'react';
 
 import { productImageUrl } from '../api/files';
-import { cx } from '../lib/cx';
-import styles from './ProductImage.module.css';
 
-type ProductImageProps = Omit<ComponentProps<'img'>, 'src'> & {
-  /** A file name served by the API, or an absolute URL. */
-  image: string | undefined;
-};
+interface ProductImageProps {
+  // Nombre de archivo que sirve la API, o una URL completa
+  image?: string;
+  alt?: string;
+  className?: string;
+  loading?: 'lazy' | 'eager';
+}
 
-/**
- * A product photo that degrades to a placeholder. Uploaded images live on the API's disk,
- * and Render's free plan wipes it on every restart, so a missing file is expected.
- */
-export function ProductImage({ image, alt = '', className, ...rest }: ProductImageProps) {
+// Las imágenes subidas viven en el disco de la API, y el plan gratis de Render lo borra
+// en cada reinicio. Que falte una es normal, así que se muestra un reemplazo.
+export function ProductImage({ image, alt = '', className, loading }: ProductImageProps) {
   const [failed, setFailed] = useState<string | null>(null);
 
   if (!image || failed === image) {
     return (
       <div
-        className={cx(styles.fallback, className)}
+        className={`image-fallback ${className ?? ''}`}
         role={alt ? 'img' : undefined}
         aria-label={alt || undefined}
       >
@@ -33,7 +32,7 @@ export function ProductImage({ image, alt = '', className, ...rest }: ProductIma
             strokeLinejoin="round"
           />
         </svg>
-        <span className={styles.fallbackText}>Image not available</span>
+        <span>Image not available</span>
       </div>
     );
   }
@@ -43,9 +42,9 @@ export function ProductImage({ image, alt = '', className, ...rest }: ProductIma
       src={productImageUrl(image)}
       alt={alt}
       className={className}
+      loading={loading}
       decoding="async"
       onError={() => setFailed(image)}
-      {...rest}
     />
   );
 }

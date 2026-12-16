@@ -1,28 +1,22 @@
 import type { ReactNode } from 'react';
 
-import { cx } from '../../lib/cx';
-import styles from './Alert.module.css';
-
 interface AlertProps {
   tone?: 'error' | 'warning' | 'info' | 'success';
   title?: string;
   children?: ReactNode;
-  /** A button or link next to the message, like "Try again". */
+  // Un botón o link al lado del mensaje, como "Try again"
   action?: ReactNode;
-  className?: string;
 }
 
-export function Alert({ tone = 'error', title, children, action, className }: AlertProps) {
+export function Alert({ tone = 'error', title, children, action }: AlertProps) {
   return (
-    <div
-      className={cx(styles.alert, styles[tone], className)}
-      role={tone === 'error' ? 'alert' : 'status'}
-    >
-      <div className={styles.body}>
-        {title && <p className={styles.title}>{title}</p>}
-        {children && <div className={styles.text}>{children}</div>}
+    // role="alert" hace que el lector de pantalla lea el error apenas aparece
+    <div className={`alert alert--${tone}`} role={tone === 'error' ? 'alert' : 'status'}>
+      <div className="alert__body">
+        {title && <p className="alert__title">{title}</p>}
+        {children && <div>{children}</div>}
       </div>
-      {action && <div className={styles.action}>{action}</div>}
+      {action && <div className="alert__action">{action}</div>}
     </div>
   );
 }

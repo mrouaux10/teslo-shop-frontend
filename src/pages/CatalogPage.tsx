@@ -12,7 +12,6 @@ import { GenderFilter } from '../products/GenderFilter';
 import { Pagination } from '../products/Pagination';
 import { ProductCard, ProductCardSkeleton } from '../products/ProductCard';
 import { productListQuery } from '../products/queries';
-import styles from './CatalogPage.module.css';
 
 export function CatalogPage() {
   const [searchParams] = useSearchParams();
@@ -25,7 +24,7 @@ export function CatalogPage() {
   const data = query.data;
   const total = data?.total ?? null;
   const pageCount = total === null ? null : Math.max(1, Math.ceil(total / PAGE_SIZE));
-  // Without a total, a full page is the only hint that another one follows.
+  // Sin el total, una página llena es la única pista de que hay otra después
   const hasNext = data
     ? pageCount === null
       ? data.products.length === PAGE_SIZE
@@ -33,14 +32,14 @@ export function CatalogPage() {
     : false;
   const showingPrevious = query.isPlaceholderData;
 
-  // The next page is usually the next click: have it in the cache before then.
+  // La página siguiente suele ser el próximo click: se pide antes
   useEffect(() => {
     if (hasNext && !showingPrevious) {
       void queryClient.prefetchQuery(productListQuery({ gender, page: page + 1 }));
     }
   }, [queryClient, gender, page, hasNext, showingPrevious]);
 
-  // After changing pages, start at the top of the results, focus included.
+  // Al cambiar de página se vuelve arriba, con el foco en el título
   const lastPage = useRef(page);
   useEffect(() => {
     if (lastPage.current === page) return;
@@ -56,7 +55,7 @@ export function CatalogPage() {
         <p className="visually-hidden" role="status">
           Loading products…
         </p>
-        <ul className={styles.grid} aria-hidden="true">
+        <ul className="catalog__grid" aria-hidden="true">
           {Array.from({ length: PAGE_SIZE }, (_, index) => (
             <li key={index}>
               <ProductCardSkeleton />
@@ -80,7 +79,7 @@ export function CatalogPage() {
     );
   } else if (query.data.products.length === 0) {
     content = (
-      <div className={styles.empty}>
+      <div className="catalog__empty">
         {page > 1 ? (
           <>
             <p>This page is empty.</p>
@@ -93,7 +92,7 @@ export function CatalogPage() {
     );
   } else {
     content = (
-      <ul className={styles.grid} aria-busy={showingPrevious}>
+      <ul className="catalog__grid" aria-busy={showingPrevious}>
         {query.data.products.map((product) => (
           <li key={product.id}>
             <ProductCard product={product} />
@@ -104,13 +103,13 @@ export function CatalogPage() {
   }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.intro}>
+    <div className="catalog">
+      <div className="catalog__intro">
         <div>
-          <h1 ref={headingRef} tabIndex={-1} className={styles.heading}>
+          <h1 ref={headingRef} tabIndex={-1} className="catalog__heading">
             {gender ? GENDER_LABELS[gender] : 'All products'}
           </h1>
-          <p className={styles.summary} aria-live="polite">
+          <p className="catalog__summary" aria-live="polite">
             {total !== null && plural(total, 'product', 'products')}
             {pageCount !== null && pageCount > 1 && ` · Page ${page} of ${pageCount}`}
           </p>

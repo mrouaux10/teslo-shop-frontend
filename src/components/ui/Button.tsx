@@ -1,27 +1,21 @@
 import type { ComponentProps } from 'react';
 import { Link } from 'react-router';
 
-import { cx } from '../../lib/cx';
-import styles from './Button.module.css';
 import { Spinner } from './Spinner';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
-type Size = 'md' | 'sm';
-
 interface StyleProps {
-  variant?: Variant;
-  size?: Size;
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  size?: 'md' | 'sm';
   block?: boolean;
 }
 
-const classes = ({ variant = 'primary', size = 'md', block = false }: StyleProps, extra?: string) =>
-  cx(styles.button, styles[variant], size === 'sm' && styles.sm, block && styles.block, extra);
+function buttonClass({ variant = 'primary', size = 'md', block }: StyleProps, className?: string) {
+  return ['btn', `btn--${variant}`, size === 'sm' && 'btn--sm', block && 'btn--block', className]
+    .filter(Boolean)
+    .join(' ');
+}
 
-type ButtonProps = ComponentProps<'button'> &
-  StyleProps & {
-    /** Shows a spinner and blocks clicks while an action runs. */
-    loading?: boolean;
-  };
+type ButtonProps = ComponentProps<'button'> & StyleProps & { loading?: boolean };
 
 export function Button({
   variant,
@@ -37,7 +31,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={classes({ variant, size, block }, className)}
+      className={buttonClass({ variant, size, block }, className)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...rest}
@@ -48,7 +42,7 @@ export function Button({
   );
 }
 
-/** A link that looks like a button: it navigates, so it stays a link for assistive tech. */
+// Se ve como botón pero navega, así que sigue siendo un link para el lector de pantalla
 export function ButtonLink({
   variant,
   size,
@@ -56,5 +50,5 @@ export function ButtonLink({
   className,
   ...rest
 }: ComponentProps<typeof Link> & StyleProps) {
-  return <Link className={classes({ variant, size, block }, className)} {...rest} />;
+  return <Link className={buttonClass({ variant, size, block }, className)} {...rest} />;
 }

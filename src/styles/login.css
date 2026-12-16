@@ -1,9 +1,9 @@
-.page {
+.login {
   display: grid;
   place-items: start center;
 }
 
-.card {
+.login__card {
   display: grid;
   gap: var(--space-6);
   width: min(440px, 100%);
@@ -14,16 +14,16 @@
   box-shadow: var(--shadow-md);
 }
 
-.title {
+.login__title {
   font-size: var(--text-2xl);
 }
 
-.lead {
+.login__lead {
   margin-block-start: calc(-1 * var(--space-4));
   color: var(--color-text-muted);
 }
 
-.demo {
+.login__demo {
   display: grid;
   justify-items: start;
   gap: var(--space-3);
@@ -32,24 +32,24 @@
   background: var(--color-accent-soft);
 }
 
-.demoTitle {
+.login__demo-title {
   font-size: var(--text-md);
 }
 
-.demoText {
+.login__demo-text {
   font-size: var(--text-sm);
 }
 
-.demoText:empty {
+.login__demo-text:empty {
   display: none;
 }
 
-.form {
+.login__form {
   display: grid;
   gap: var(--space-4);
 }
 
-.checkbox {
+.login__checkbox {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -59,21 +59,21 @@
   cursor: pointer;
 }
 
-.checkbox input {
+.login__checkbox input {
   width: 18px;
   height: 18px;
   margin: 0;
   accent-color: var(--color-accent);
 }
 
-.note {
+.login__note {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   text-align: center;
 }
 
 @media (max-width: 480px) {
-  .card {
+  .login__card {
     padding: var(--space-6) var(--space-4);
     border: 0;
     background: transparent;

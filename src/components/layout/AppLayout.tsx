@@ -3,7 +3,6 @@ import { Outlet, useLocation } from 'react-router';
 
 import { ServerWakeNotice } from '../ServerWakeNotice';
 import { Toaster } from '../toast/Toaster';
-import styles from './AppLayout.module.css';
 import { Footer } from './Footer';
 import { Header } from './Header';
 
@@ -12,8 +11,8 @@ export function AppLayout() {
   const mainRef = useRef<HTMLElement>(null);
   const isFirstPage = useRef(true);
 
-  // A new page starts at the top, and keyboard and screen reader users start at its
-  // content instead of wherever the focus was on the previous page.
+  // Al cambiar de página se vuelve arriba y el foco pasa al contenido nuevo, así quien
+  // navega con teclado o lector de pantalla no queda en el link que tocó.
   useEffect(() => {
     if (isFirstPage.current) {
       isFirstPage.current = false;
@@ -24,12 +23,12 @@ export function AppLayout() {
   }, [pathname]);
 
   return (
-    <div className={styles.shell}>
-      <a className={styles.skipLink} href="#main">
+    <div className="shell">
+      <a className="skip-link" href="#main">
         Skip to content
       </a>
       <Header />
-      <main id="main" ref={mainRef} tabIndex={-1} className={styles.main}>
+      <main id="main" ref={mainRef} tabIndex={-1} className="main">
         <Outlet />
       </main>
       <Footer />

@@ -1,7 +1,6 @@
-/**
- * Short notices ("Product created", "Your session has expired"). A module-level store, so
- * code outside React (the session check, the API client's 401 handler) can raise them too.
- */
+// Los toasts viven en un módulo y no en un contexto para que el código que está fuera
+// de React (el chequeo de sesión, el manejo del 401) también pueda mostrarlos.
+
 export type ToastTone = 'info' | 'success' | 'error';
 
 export interface Toast {
@@ -19,7 +18,7 @@ const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 
 export function showToast(message: string, tone: ToastTone = 'info') {
-  // Two requests failing with the same 401 at once should say it once.
+  // Si dos pedidos fallan con el mismo 401 a la vez, el aviso sale una sola vez
   if (toasts.some((toast) => toast.message === message)) return;
   const toast = { id: nextId++, message, tone };
   toasts = [...toasts, toast];
@@ -43,7 +42,9 @@ export function getToasts(): readonly Toast[] {
   return toasts;
 }
 
-export function subscribeToToasts(listener: () => void): () => void {
+export function subscribeToToasts(listener: () => void) {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }

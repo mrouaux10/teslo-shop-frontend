@@ -1,23 +1,22 @@
 import { Link } from 'react-router';
 
 import type { Product } from '../api/schemas';
-import styles from './ProductCard.module.css';
-import { ProductImage } from './ProductImage';
 import { formatPrice, GENDER_LABELS } from './format';
+import { ProductImage } from './ProductImage';
 
 export function ProductCard({ product }: { product: Product }) {
   return (
-    <article className={styles.card}>
-      {/* The title, gender and price inside the link are its name for screen readers. */}
-      <Link to={`/products/${product.slug}`} className={styles.link}>
-        <div className={styles.media}>
-          <ProductImage image={product.images[0]} className={styles.image} loading="lazy" />
-          {product.stock === 0 && <span className={styles.badge}>Sold out</span>}
+    <article className="product-card">
+      {/* El título, el género y el precio son el nombre del link para el lector de pantalla */}
+      <Link to={`/products/${product.slug}`} className="product-card__link">
+        <div className="product-card__media">
+          <ProductImage image={product.images[0]} className="product-card__image" loading="lazy" />
+          {product.stock === 0 && <span className="product-card__badge">Sold out</span>}
         </div>
-        <div className={styles.body}>
-          <h2 className={styles.title}>{product.title}</h2>
-          <p className={styles.gender}>{GENDER_LABELS[product.gender]}</p>
-          <p className={styles.price}>{formatPrice(product.price)}</p>
+        <div className="product-card__body">
+          <h2 className="product-card__title">{product.title}</h2>
+          <p className="product-card__gender">{GENDER_LABELS[product.gender]}</p>
+          <p className="product-card__price">{formatPrice(product.price)}</p>
         </div>
       </Link>
     </article>
@@ -26,11 +25,11 @@ export function ProductCard({ product }: { product: Product }) {
 
 export function ProductCardSkeleton() {
   return (
-    <div className={styles.card} aria-hidden="true">
-      <div className={`${styles.media} ${styles.shimmer}`} />
-      <div className={styles.body}>
-        <span className={`${styles.line} ${styles.shimmer}`} />
-        <span className={`${styles.line} ${styles.short} ${styles.shimmer}`} />
+    <div className="product-card" aria-hidden="true">
+      <div className="product-card__media skeleton" />
+      <div className="product-card__body">
+        <span className="product-card__line skeleton" />
+        <span className="product-card__line product-card__line--short skeleton" />
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-/** The store mark: the same drawing as the favicon. */
+// El mismo dibujo que el favicon
 export function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">

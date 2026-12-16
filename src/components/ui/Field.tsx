@@ -1,57 +1,44 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
 
-import { cx } from '../../lib/cx';
-import styles from './Field.module.css';
-
 interface FieldProps {
   label: string;
-  /** Shown under the control; read by screen readers together with the label. */
-  hint?: ReactNode;
+  hint?: string;
   error?: string;
-  /** Marks the field as optional in the label. Required is the default. */
   optional?: boolean;
-  className?: string;
 }
 
-function useFieldIds(hint: ReactNode, error: string | undefined) {
-  const id = useId();
-  const hintId = hint ? `${id}-hint` : undefined;
-  const errorId = error ? `${id}-error` : undefined;
-  const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined;
-  return { id, hintId, errorId, describedBy };
+// El control queda unido a su error y a su ayuda, así el lector de pantalla los lee juntos
+function describedBy(id: string, hint?: string, error?: string) {
+  const ids = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean);
+  return ids.length > 0 ? ids.join(' ') : undefined;
 }
 
-function Label({
-  htmlFor,
+function FieldShell({
+  id,
   label,
+  hint,
+  error,
   optional,
-}: {
-  htmlFor: string;
-  label: string;
-  optional?: boolean;
-}) {
+  children,
+}: FieldProps & { id: string; children: ReactNode }) {
   return (
-    <label className={styles.label} htmlFor={htmlFor}>
-      {label}
-      {optional && <span className={styles.optional}> (optional)</span>}
-    </label>
-  );
-}
-
-function Messages(props: { hint: ReactNode; hintId?: string; error?: string; errorId?: string }) {
-  return (
-    <>
-      {props.error && (
-        <p id={props.errorId} className={styles.error}>
-          {props.error}
+    <div className="field">
+      <label className="field__label" htmlFor={id}>
+        {label}
+        {optional && <span className="field__optional"> (optional)</span>}
+      </label>
+      {children}
+      {error && (
+        <p id={`${id}-error`} className="field__error">
+          {error}
         </p>
       )}
-      {props.hint && (
-        <p id={props.hintId} className={styles.hint}>
-          {props.hint}
+      {hint && (
+        <p id={`${id}-hint`} className="field__hint">
+          {hint}
         </p>
       )}
-    </>
+    </div>
   );
 }
 
@@ -60,22 +47,19 @@ export function TextField({
   hint,
   error,
   optional,
-  className,
   ...input
 }: FieldProps & ComponentProps<'input'>) {
-  const ids = useFieldIds(hint, error);
+  const id = useId();
   return (
-    <div className={cx(styles.field, className)}>
-      <Label htmlFor={ids.id} label={label} optional={optional} />
+    <FieldShell id={id} label={label} hint={hint} error={error} optional={optional}>
       <input
-        id={ids.id}
-        className={cx(styles.control, error && styles.invalid)}
+        id={id}
+        className="field__control"
         aria-invalid={error ? true : undefined}
-        aria-describedby={ids.describedBy}
+        aria-describedby={describedBy(id, hint, error)}
         {...input}
       />
-      <Messages hint={hint} hintId={ids.hintId} error={error} errorId={ids.errorId} />
-    </div>
+    </FieldShell>
   );
 }
 
@@ -84,21 +68,18 @@ export function TextAreaField({
   hint,
   error,
   optional,
-  className,
   ...textarea
 }: FieldProps & ComponentProps<'textarea'>) {
-  const ids = useFieldIds(hint, error);
+  const id = useId();
   return (
-    <div className={cx(styles.field, className)}>
-      <Label htmlFor={ids.id} label={label} optional={optional} />
+    <FieldShell id={id} label={label} hint={hint} error={error} optional={optional}>
       <textarea
-        id={ids.id}
-        className={cx(styles.control, styles.textarea, error && styles.invalid)}
+        id={id}
+        className="field__control"
         aria-invalid={error ? true : undefined}
-        aria-describedby={ids.describedBy}
+        aria-describedby={describedBy(id, hint, error)}
         {...textarea}
       />
-      <Messages hint={hint} hintId={ids.hintId} error={error} errorId={ids.errorId} />
-    </div>
+    </FieldShell>
   );
 }

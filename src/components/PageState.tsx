@@ -1,19 +1,17 @@
 import type { ReactNode } from 'react';
 
-import styles from './PageState.module.css';
 import { Spinner } from './ui/Spinner';
 
-/** A whole page waiting for data. */
 export function PageLoader({ label }: { label: string }) {
   return (
-    <div className={styles.state} role="status">
+    <div className="page-state" role="status">
       <Spinner size="lg" />
-      <p className={styles.text}>{label}</p>
+      <p className="page-state__text">{label}</p>
     </div>
   );
 }
 
-/** A whole page with nothing to show: not found, no permission, an error. */
+// Una página sin nada para mostrar: no encontrado, sin permiso, un error
 export function PageMessage({
   title,
   children,
@@ -24,10 +22,10 @@ export function PageMessage({
   actions?: ReactNode;
 }) {
   return (
-    <div className={styles.state}>
-      <h1 className={styles.title}>{title}</h1>
-      {children && <div className={styles.text}>{children}</div>}
-      {actions && <div className={styles.actions}>{actions}</div>}
+    <div className="page-state">
+      <h1 className="page-state__title">{title}</h1>
+      {children && <div className="page-state__text">{children}</div>}
+      {actions && <div className="page-state__actions">{actions}</div>}
     </div>
   );
 }
