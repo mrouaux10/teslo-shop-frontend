@@ -8,7 +8,7 @@ export function createQueryClient() {
       queries: {
         staleTime: 60_000,
         refetchOnWindowFocus: false,
-        // Retry dropped connections and server errors, not a 404 or a 403: those won't change.
+        // Reintenta conexiones caídas y errores del servidor, no un 404 o un 403
         retry: (failureCount, error) => isRetryable(error) && failureCount < 2,
       },
       mutations: { retry: false },

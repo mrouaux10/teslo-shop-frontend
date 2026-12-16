@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
-import { oldestPendingSince, subscribeToActivity } from '../api/activity';
+import { getWaitingSince, subscribeToActivity } from '../api/activity';
 import { Spinner } from './ui/Spinner';
 
 // Despierta, la API contesta en un segundo. Si tarda más que esto, casi seguro está dormida.
@@ -9,7 +9,7 @@ export const WAKE_NOTICE_AFTER_SECONDS = 4;
 // La API está en el plan gratis de Render, que se duerme a los 15 minutos sin uso.
 // El primer pedido después tarda cerca de un minuto, y sin este aviso la app parece rota.
 export function ServerWakeNotice() {
-  const since = useSyncExternalStore(subscribeToActivity, oldestPendingSince);
+  const since = useSyncExternalStore(subscribeToActivity, getWaitingSince);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {

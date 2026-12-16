@@ -6,7 +6,7 @@ const priceFormat = new Intl.NumberFormat('en-US', {
   trailingZeroDisplay: 'stripIfInteger',
 });
 
-/** `$35`, `$35.50`. */
+// $35, $35.50
 export const formatPrice = (price: number) => priceFormat.format(price);
 
 export const GENDER_LABELS: Record<Gender, string> = {

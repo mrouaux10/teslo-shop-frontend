@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { tokenStore } from '../auth/token';
-import { trackRequest } from './activity';
+import { requestFinished, requestStarted } from './activity';
 import { API_URL, REQUEST_TIMEOUT_MS } from './config';
 import {
   ApiError,
@@ -13,57 +13,51 @@ import {
 
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
-  /** A JSON-serializable value, or FormData for uploads. */
+  // Un objeto que se manda como JSON, o un FormData para subir archivos
   body?: unknown;
-  /** Send the session token. */
+  // Manda el token de la sesión
   auth?: boolean;
-  /**
-   * Whether a 401 means "the session ended" for the whole app. True for authenticated
-   * requests, except the session check itself, which handles its own 401.
-   */
-  reportUnauthorized?: boolean;
-  /** Lets TanStack Query cancel a request nobody is waiting for anymore. */
+  // Para que TanStack Query cancele un pedido que ya nadie espera
   signal?: AbortSignal;
 }
 
-let unauthorizedHandler: (() => void) | null = null;
+// Qué hacer cuando la API rechaza el token. Lo registra App al arrancar.
+let onUnauthorized: (() => void) | null = null;
 
-/** What to do when the API rejects the session token. The app registers it once at startup. */
-export function setUnauthorizedHandler(handler: (() => void) | null): void {
-  unauthorizedHandler = handler;
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  onUnauthorized = handler;
 }
 
-/** Nest's error body: `{ statusCode, message, error }`, where `message` can also be a list. */
+// El error de Nest: { statusCode, message, error }, donde message puede ser una lista
 const nestErrorSchema = z.object({ message: z.union([z.string(), z.array(z.string())]) });
 
-function serverMessages(body: unknown): string[] {
+function serverMessages(body: unknown) {
   const parsed = nestErrorSchema.safeParse(body);
   if (!parsed.success) return [];
   return Array.isArray(parsed.data.message) ? parsed.data.message : [parsed.data.message];
 }
 
-async function readBody(response: Response): Promise<unknown> {
+async function readBody(response: Response) {
   const text = await response.text();
   if (!text) return null;
   try {
-    return JSON.parse(text);
+    return JSON.parse(text) as unknown;
   } catch {
     return text;
   }
 }
 
-/** Sends a request and returns the parsed body and headers, or throws an ApiError. */
 export async function apiRequest(
   path: string,
-  { method = 'GET', body, auth = false, reportUnauthorized = auth, signal }: RequestOptions = {},
-): Promise<{ data: unknown; headers: Headers }> {
+  { method = 'GET', body, auth = false, signal }: RequestOptions = {},
+) {
   const headers = new Headers({ Accept: 'application/json' });
   const token = auth ? tokenStore.get() : null;
   if (token) headers.set('Authorization', `Bearer ${token}`);
 
   let payload: BodyInit | undefined;
   if (body instanceof FormData) {
-    // No Content-Type: the browser writes the multipart boundary itself.
+    // Sin Content-Type: el navegador lo arma con el separador del multipart
     payload = body;
   } else if (body !== undefined) {
     headers.set('Content-Type', 'application/json');
@@ -71,7 +65,7 @@ export async function apiRequest(
   }
 
   const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
-  const settled = trackRequest();
+  requestStarted();
   try {
     let response: Response;
     try {
@@ -82,50 +76,39 @@ export async function apiRequest(
         signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       });
     } catch (error) {
-      // Cancelled by the caller: not a failure to show anyone.
+      // Lo canceló quien lo pidió: no es un error para mostrar
       if (signal?.aborted) throw error;
-      if (timeout.aborted) throw new ApiError({ kind: 'timeout', message: TIMEOUT_ERROR_MESSAGE });
-      // fetch only says "Failed to fetch": no connection, DNS, or a CORS rejection.
-      throw new ApiError({ kind: 'network', message: NETWORK_ERROR_MESSAGE });
+      if (timeout.aborted) throw new ApiError('timeout', TIMEOUT_ERROR_MESSAGE);
+      // fetch solo dice "Failed to fetch": sin conexión, DNS o CORS
+      throw new ApiError('network', NETWORK_ERROR_MESSAGE);
     }
 
     const data = await readBody(response);
     if (!response.ok) {
       const details = serverMessages(data);
-      if (response.status === 401 && token && reportUnauthorized) unauthorizedHandler?.();
-      throw new ApiError({
-        kind: 'http',
-        status: response.status,
-        message: httpErrorMessage(response.status, details),
-        details,
-      });
+      // El chequeo de sesión maneja su propio 401
+      if (response.status === 401 && token && path !== '/auth/check-status') onUnauthorized?.();
+      const message = httpErrorMessage(response.status, details);
+      throw new ApiError('http', message, response.status, details);
     }
     return { data, headers: response.headers };
   } finally {
-    settled();
+    requestFinished();
   }
 }
 
-/**
- * Checks a response against the shape the app expects. Whatever arrives from the network
- * is validated here, at the edge, so a change in the API fails loudly in one place
- * instead of as `undefined` somewhere in a component.
- */
-export function parseResponse<T>(schema: z.ZodType<T>, data: unknown, path: string): T {
+// Valida la respuesta apenas llega: si la API cambia, falla acá con un mensaje claro
+// y no como un undefined en algún componente
+export function parseResponse<T>(schema: z.ZodType<T>, data: unknown, path: string) {
   const result = schema.safeParse(data);
   if (result.success) return result.data;
   if (import.meta.env.DEV) {
-    console.error(`Unexpected response from ${path}\n${z.prettifyError(result.error)}`);
+    console.error(`Respuesta inesperada de ${path}\n${z.prettifyError(result.error)}`);
   }
-  throw new ApiError({ kind: 'contract', message: CONTRACT_ERROR_MESSAGE });
+  throw new ApiError('contract', CONTRACT_ERROR_MESSAGE);
 }
 
-/** A request whose body must match `schema`. */
-export async function request<T>(
-  path: string,
-  schema: z.ZodType<T>,
-  options?: RequestOptions,
-): Promise<T> {
+export async function request<T>(path: string, schema: z.ZodType<T>, options?: RequestOptions) {
   const { data } = await apiRequest(path, options);
   return parseResponse(schema, data, path);
 }

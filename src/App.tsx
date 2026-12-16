@@ -12,10 +12,8 @@ import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { createQueryClient } from './query-client';
 
-/**
- * Keeps the session honest: a 401 from any authenticated request ends it, and signing
- * in or out in another tab shows up here too.
- */
+// Un 401 en cualquier pedido con token cierra la sesión, y entrar o salir en otra
+// pestaña también se refleja acá
 function SessionLifecycle() {
   const queryClient = useQueryClient();
 

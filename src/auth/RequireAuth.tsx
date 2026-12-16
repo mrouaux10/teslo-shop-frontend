@@ -5,10 +5,8 @@ import { PageLoader, PageMessage } from '../components/PageState';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { isAdmin, useSession } from './session';
 
-/**
- * Pages that need a session. Without one, the person goes to the login and comes back
- * here afterwards. With `admin`, a signed-in non-admin sees why instead of a broken page.
- */
+// Para las páginas que necesitan sesión. Sin sesión se va al login y después vuelve acá.
+// Con `admin`, alguien con sesión pero sin permiso ve por qué en vez de una página rota.
 export function RequireAuth({ children, admin = false }: { children: ReactNode; admin?: boolean }) {
   const { user, status, retry } = useSession();
   const location = useLocation();

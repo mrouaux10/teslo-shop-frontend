@@ -1,23 +1,18 @@
-/**
- * The API sleeps on Render's free plan. A slow first request has to read as "waking up",
- * not as a broken page, and a fast one must not flash the notice at all.
- */
+// La API duerme en el plan gratis de Render. Un primer pedido lento tiene que leerse como
+// "despertando", no como una página rota, y uno rápido no tiene que mostrar el aviso.
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { trackRequest } from '../src/api/activity';
+import { requestFinished, requestStarted } from '../src/api/activity';
 import { ServerWakeNotice, WAKE_NOTICE_AFTER_SECONDS } from '../src/components/ServerWakeNotice';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
 describe('ServerWakeNotice', () => {
-  it('appears while a request takes long and goes away when it answers', () => {
+  it('aparece si un pedido tarda y se va cuando llega la respuesta', () => {
     render(<ServerWakeNotice />);
-    let settle = () => {};
-    act(() => {
-      settle = trackRequest();
-    });
+    act(() => requestStarted());
 
     act(() => vi.advanceTimersByTime((WAKE_NOTICE_AFTER_SECONDS - 1) * 1000));
     expect(screen.queryByText('Waking up the server…')).not.toBeInTheDocument();
@@ -25,18 +20,18 @@ describe('ServerWakeNotice', () => {
     act(() => vi.advanceTimersByTime(1000));
     expect(screen.getByText('Waking up the server…')).toBeInTheDocument();
 
-    act(() => settle());
+    act(() => requestFinished());
     expect(screen.queryByText('Waking up the server…')).not.toBeInTheDocument();
   });
 
-  it('does not show up for quick requests', () => {
+  it('no aparece con pedidos rápidos', () => {
     render(<ServerWakeNotice />);
 
     for (let i = 0; i < 5; i++) {
       act(() => {
-        const settle = trackRequest();
+        requestStarted();
         vi.advanceTimersByTime(1500);
-        settle();
+        requestFinished();
       });
     }
 

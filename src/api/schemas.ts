@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** The same values the API validates with `@IsIn`. */
+// Los mismos valores que valida la API con @IsIn
 export const GENDERS = ['men', 'women', 'kid', 'unisex'] as const;
 export const genderSchema = z.enum(GENDERS);
 export type Gender = z.infer<typeof genderSchema>;
@@ -17,20 +17,18 @@ export const productSchema = z.object({
   sizes: z.array(z.string()),
   gender: genderSchema,
   tags: z.array(z.string()),
-  /** File names for images the API stores, or absolute URLs. */
+  // Nombres de archivo que guarda la API, o URLs completas
   images: z.array(z.string()),
 });
 export type Product = z.infer<typeof productSchema>;
 
 export const productListSchema = z.array(productSchema);
 
-/**
- * What POST /products answers. It echoes the input, so fields the request left out
- * (description, stock, tags...) are missing: only what identifies the new product is read.
- */
+// POST /products devuelve lo que se le mandó, así que faltan los campos que no se enviaron.
+// Solo se lee lo que identifica al producto nuevo.
 export const createdProductSchema = z.object({ id: z.string(), slug: z.string() });
 
-/** POST /auth/login: no name and no roles, so the app asks /auth/check-status right after. */
+// El login no trae nombre ni roles: por eso después se llama a check-status
 export const loginResponseSchema = z.object({
   id: z.string(),
   email: z.string(),
@@ -46,7 +44,7 @@ export const sessionUserSchema = z.object({
 });
 export type SessionUser = z.infer<typeof sessionUserSchema>;
 
-/** GET /auth/check-status: the user plus a new 2-hour token. */
+// check-status: el usuario más un token nuevo de 2 horas
 export const checkStatusSchema = sessionUserSchema.extend({ token: z.string() });
 
 export const uploadResponseSchema = z.object({ secureUrl: z.string() });

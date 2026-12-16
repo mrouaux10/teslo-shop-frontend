@@ -11,13 +11,12 @@ export const PAGE_SIZE = 12;
 
 export interface ProductFilters {
   gender: Gender | null;
-  /** 1-based. */
   page: number;
 }
 
 export interface ProductPage {
   products: Product[];
-  /** Products matching the filter across all pages; null if the API did not say. */
+  // null si la API no mandó el total
   total: number | null;
 }
 
@@ -34,17 +33,17 @@ export async function fetchProducts(
 
   const { data, headers } = await apiRequest(path, { signal });
   const products = parseResponse(productListSchema, data, path);
-  // The body is a plain array; the API sends the total in a header.
+  // La API manda el total en un header. Si no está (la versión vieja), queda en null.
   const header = headers.get('X-Total-Count');
   const total = header !== null && /^\d+$/.test(header) ? Number(header) : null;
   return { products, total };
 }
 
-export function fetchProduct(slug: string, signal?: AbortSignal): Promise<Product> {
+export function fetchProduct(slug: string, signal?: AbortSignal) {
   return request(`/products/${encodeURIComponent(slug)}`, productSchema, { signal });
 }
 
-/** What the API accepts to create a product; everything is optional when updating. */
+// Lo que acepta la API para crear un producto. Para editar, todo es opcional.
 export interface ProductInput {
   title: string;
   slug?: string;
@@ -57,16 +56,16 @@ export interface ProductInput {
   images: string[];
 }
 
-export function createProduct(input: ProductInput): Promise<{ id: string; slug: string }> {
+export function createProduct(input: ProductInput) {
   return request('/products', createdProductSchema, { method: 'POST', body: input, auth: true });
 }
 
-/** Admins only. Sends just the fields that changed. */
-export function updateProduct(id: string, changes: Partial<ProductInput>): Promise<Product> {
+// Solo admins. Manda únicamente los campos que cambiaron.
+export function updateProduct(id: string, changes: Partial<ProductInput>) {
   return request(`/products/${id}`, productSchema, { method: 'PATCH', body: changes, auth: true });
 }
 
-/** Admins only. */
-export async function deleteProduct(id: string): Promise<void> {
+// Solo admins
+export async function deleteProduct(id: string) {
   await apiRequest(`/products/${id}`, { method: 'DELETE', auth: true });
 }

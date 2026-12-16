@@ -1,10 +1,4 @@
-import {
-  queryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
-  type QueryClient,
-} from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { checkStatus, login, type Credentials } from '../api/auth';
 import { ApiError } from '../api/errors';
@@ -12,42 +6,37 @@ import type { SessionUser } from '../api/schemas';
 import { showToast } from '../components/toast/toast-store';
 import { tokenStore } from './token';
 
-export const sessionQueryKey = ['session'] as const;
+export const sessionQueryKey = ['session'];
 
 export const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please sign in again.';
 
-/**
- * The signed-in user, or null.
- *
- * Tokens last 2 hours and /auth/check-status hands out a new one, so asking it again every
- * 30 minutes, and when the tab regains focus after 5 minutes, keeps the session alive
- * while the app is open. A token that already expired comes back as a 401: the session
- * just ends.
- */
-export const sessionQueryOptions = queryOptions({
-  queryKey: sessionQueryKey,
-  queryFn: async ({ signal }): Promise<SessionUser | null> => {
-    if (!tokenStore.get()) return null;
-    try {
-      const { user, token } = await checkStatus(signal);
-      tokenStore.set(token);
-      return user;
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
-        tokenStore.clear();
-        showToast(SESSION_EXPIRED_MESSAGE);
-        return null;
-      }
-      throw error;
+async function fetchSession({ signal }: { signal: AbortSignal }): Promise<SessionUser | null> {
+  if (!tokenStore.get()) return null;
+  try {
+    const { user, token } = await checkStatus(signal);
+    tokenStore.set(token);
+    return user;
+  } catch (error) {
+    // Un 401 es un token vencido: la sesión termina y listo
+    if (error instanceof ApiError && error.status === 401) {
+      tokenStore.clear();
+      showToast(SESSION_EXPIRED_MESSAGE);
+      return null;
     }
-  },
-  staleTime: 5 * 60_000,
-  refetchInterval: 30 * 60_000,
-  refetchOnWindowFocus: true,
-});
+    throw error;
+  }
+}
 
+// El token dura 2 horas y check-status devuelve uno nuevo. Preguntar cada 30 minutos,
+// y al volver a la pestaña, mantiene la sesión viva mientras la app está abierta.
 export function useSession() {
-  const query = useQuery(sessionQueryOptions);
+  const query = useQuery({
+    queryKey: sessionQueryKey,
+    queryFn: fetchSession,
+    staleTime: 5 * 60_000,
+    refetchInterval: 30 * 60_000,
+    refetchOnWindowFocus: true,
+  });
   return {
     user: query.data ?? null,
     status: query.status,
@@ -56,14 +45,14 @@ export function useSession() {
   };
 }
 
-export const isAdmin = (user: SessionUser | null): boolean => !!user?.roles.includes('admin');
+export const isAdmin = (user: SessionUser | null) => !!user?.roles.includes('admin');
 
 export function useLogin() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (credentials: Credentials) => {
       tokenStore.set(await login(credentials));
-      // The login answer has no name or roles; check-status has both, and a fresh token.
+      // El login no devuelve nombre ni roles; check-status sí, y además un token nuevo
       try {
         const { user, token } = await checkStatus();
         tokenStore.set(token);
@@ -79,12 +68,9 @@ export function useLogin() {
   });
 }
 
-/**
- * Forgets the session on this device. The API has no logout endpoint: a JWT stays valid
- * until it expires, so the app drops it.
- */
+// La API no tiene logout: el JWT sirve hasta que vence, así que la app lo olvida
 export async function endSession(queryClient: QueryClient) {
-  // A session check still in flight would store its renewed token and sign the person back in.
+  // Si hay un chequeo de sesión en camino, guardaría el token nuevo y volvería a entrar
   await queryClient.cancelQueries({ queryKey: sessionQueryKey });
   tokenStore.clear();
   queryClient.setQueryData(sessionQueryKey, null);

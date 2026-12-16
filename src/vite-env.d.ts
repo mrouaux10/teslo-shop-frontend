@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** Base URL of the Teslo API, including the `/api` prefix. */
+  // La URL de la API, con el prefijo /api
   readonly VITE_API_URL: string;
 }
 

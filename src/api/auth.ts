@@ -1,13 +1,12 @@
 import { request } from './client';
-import { checkStatusSchema, loginResponseSchema, type SessionUser } from './schemas';
+import { checkStatusSchema, loginResponseSchema } from './schemas';
 
 export interface Credentials {
   email: string;
   password: string;
 }
 
-/** Returns the session token. */
-export async function login(credentials: Credentials): Promise<string> {
+export async function login(credentials: Credentials) {
   const { token } = await request('/auth/login', loginResponseSchema, {
     method: 'POST',
     body: credentials,
@@ -15,13 +14,10 @@ export async function login(credentials: Credentials): Promise<string> {
   return token;
 }
 
-/** Who owns the stored token, plus a renewed token. A 401 means the token expired. */
-export async function checkStatus(
-  signal?: AbortSignal,
-): Promise<{ user: SessionUser; token: string }> {
+// Devuelve el dueño del token guardado y un token nuevo. Un 401 quiere decir que venció.
+export async function checkStatus(signal?: AbortSignal) {
   const { token, ...user } = await request('/auth/check-status', checkStatusSchema, {
     auth: true,
-    reportUnauthorized: false,
     signal,
   });
   return { user, token };
