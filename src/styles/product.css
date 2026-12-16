@@ -91,7 +91,7 @@
   white-space: pre-line;
 }
 
-.product__admin {
+.product__actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);

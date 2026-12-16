@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router';
 
 import { ApiError } from '../api/errors';
 import type { Product } from '../api/schemas';
-import { isAdmin, useSession } from '../auth/session';
+import { canEditProduct, useSession } from '../auth/session';
 import { PageLoader, PageMessage } from '../components/PageState';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { useDocumentTitle } from '../lib/use-document-title';
@@ -20,7 +20,7 @@ function StockStatus({ stock }: { stock: number }) {
   return <p className="stock stock--in">In stock</p>;
 }
 
-function ProductDetail({ product, admin }: { product: Product; admin: boolean }) {
+function ProductDetail({ product, canEdit }: { product: Product; canEdit: boolean }) {
   return (
     <div className="product">
       <nav aria-label="Breadcrumb">
@@ -81,8 +81,8 @@ function ProductDetail({ product, admin }: { product: Product; admin: boolean })
             </section>
           )}
 
-          {admin && (
-            <div className="product__admin">
+          {canEdit && (
+            <div className="product__actions">
               <ButtonLink to={`/products/${product.slug}/edit`} variant="secondary">
                 Edit
               </ButtonLink>
@@ -124,5 +124,5 @@ export function ProductPage() {
     );
   }
 
-  return <ProductDetail product={query.data} admin={isAdmin(user)} />;
+  return <ProductDetail product={query.data} canEdit={canEditProduct(user, query.data)} />;
 }

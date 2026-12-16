@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 
 import { checkStatus, login, type Credentials } from '../api/auth';
 import { ApiError } from '../api/errors';
-import type { SessionUser } from '../api/schemas';
+import type { Product, SessionUser } from '../api/schemas';
 import { showToast } from '../components/toast/toast-store';
 import { tokenStore } from './token';
 
@@ -46,6 +46,10 @@ export function useSession() {
 }
 
 export const isAdmin = (user: SessionUser | null) => !!user?.roles.includes('admin');
+
+// Quien creó el producto o un admin pueden editarlo y borrarlo (la API valida lo mismo)
+export const canEditProduct = (user: SessionUser | null, product: Product) =>
+  isAdmin(user) || (user !== null && product.userId === user.id);
 
 export function useLogin() {
   const queryClient = useQueryClient();

@@ -134,11 +134,27 @@ describe('editar un producto', () => {
     images: ['front.jpg'],
   });
 
-  it('es solo para admins', async () => {
+  it('otra cuenta no lo puede editar', async () => {
     mockApi({ 'GET /products/:slug': () => json(hoodie) });
     renderApp({ route: '/products/chill_hoodie/edit', user: demoUser });
 
-    expect(await screen.findByRole('heading', { name: 'Admins only' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: "You can't edit this product" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to the product' })).toHaveAttribute(
+      'href',
+      '/products/chill_hoodie',
+    );
+  });
+
+  it('quien lo creó lo puede editar aunque no sea admin', async () => {
+    mockApi({ 'GET /products/:slug': () => json({ ...hoodie, userId: demoUser.id }) });
+    renderApp({ route: '/products/chill_hoodie/edit', user: demoUser });
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Edit product' }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Title')).toHaveValue('Chill Hoodie');
   });
 
   it('se abre desde el detalle con los datos del producto', async () => {

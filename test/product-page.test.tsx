@@ -1,5 +1,5 @@
 // El detalle de producto: la galería se maneja con mouse, teclado y miniaturas, y borrar
-// es solo para admins y siempre pide confirmación
+// es para quien lo creó o un admin, y siempre pide confirmación
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -145,13 +145,24 @@ describe('borrar un producto', () => {
 
   it.each([
     ['sin sesión', undefined],
-    ['con la cuenta demo', demoUser],
+    ['con una cuenta que no lo creó', demoUser],
   ])('%s no aparece el botón', async (_, user) => {
     mockApi(routes);
     renderApp({ route: '/products/chill_pullover_hoodie', user });
 
     await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+  });
+
+  it('quien lo creó lo puede editar y borrar aunque no sea admin', async () => {
+    mockApi({ 'GET /products/:slug': () => json({ ...hoodie, userId: demoUser.id }) });
+    renderApp({ route: '/products/chill_pullover_hoodie', user: demoUser });
+
+    expect(await screen.findByRole('button', { name: 'Delete' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute(
+      'href',
+      '/products/chill_pullover_hoodie/edit',
+    );
   });
 
   it('pregunta antes de borrar, y cancelar no borra nada', async () => {

@@ -106,8 +106,7 @@ export function LoginPage() {
             Trying the demo?
           </h2>
           <p className="login__demo-text">
-            The demo account can browse and create products. Editing and deleting them is for
-            admins.
+            With the demo account you can create products and edit or delete the ones you add.
           </p>
           <Button variant="secondary" onClick={fillDemo}>
             Try the demo

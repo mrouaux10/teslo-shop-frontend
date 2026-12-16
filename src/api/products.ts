@@ -60,12 +60,12 @@ export function createProduct(input: ProductInput) {
   return request('/products', createdProductSchema, { method: 'POST', body: input, auth: true });
 }
 
-// Solo admins. Manda únicamente los campos que cambiaron.
+// Solo el dueño o un admin. Manda únicamente los campos que cambiaron.
 export function updateProduct(id: string, changes: Partial<ProductInput>) {
   return request(`/products/${id}`, productSchema, { method: 'PATCH', body: changes, auth: true });
 }
 
-// Solo admins
+// Solo el dueño o un admin
 export async function deleteProduct(id: string) {
   await apiRequest(`/products/${id}`, { method: 'DELETE', auth: true });
 }

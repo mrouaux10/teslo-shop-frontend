@@ -19,6 +19,8 @@ export const productSchema = z.object({
   tags: z.array(z.string()),
   // Nombres de archivo que guarda la API, o URLs completas
   images: z.array(z.string()),
+  // Quién lo creó: puede editarlo. Opcional por si la API todavía no lo manda.
+  userId: z.string().optional(),
 });
 export type Product = z.infer<typeof productSchema>;
 

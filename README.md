@@ -9,7 +9,7 @@ Tienda de ropa de demo hecha con React y TypeScript, sobre la [API en NestJS](ht
 - Ver el catálogo, filtrar por género y paginar. El filtro y la página quedan en la URL.
 - Ver cada producto con una galería que se maneja con el mouse, el teclado o deslizando.
 - Entrar con la cuenta demo: el botón "Try the demo" completa el email y la clave viene con el link.
-- Crear productos con imágenes. Editar y borrar es solo para admins.
+- Crear productos con imágenes. Cada usuario puede editar y borrar los que creó, y un admin, cualquiera.
 - Ver errores claros (sesión vencida, sin permiso, imagen muy grande, sin conexión) y un aviso mientras la API de Render se despierta.
 
 ## Stack

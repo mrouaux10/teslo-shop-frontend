@@ -61,7 +61,7 @@ export function AppRoutes() {
           <Route
             path="products/:slug/edit"
             element={
-              <RequireAuth admin>
+              <RequireAuth>
                 <EditProductPage />
               </RequireAuth>
             }
